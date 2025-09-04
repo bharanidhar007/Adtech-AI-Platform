@@ -1,0 +1,42 @@
+version: '3.8'
+services:
+
+frontend:
+  image: node:18
+  working_dir: /app/frontend
+  volumes:
+    - ./frontend:/app/frontend
+    - /app/frontend/node_modules
+  command: bash -lc "cd /app/frontend && npm install --no-audit --no-fund && npm run dev"
+  ports:
+    - "3000:3000"
+  environment:
+    - CHOKIDAR_USEPOLLING=true
+  depends_on:
+    - web
+  web:
+    build: ./docker
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+  redis:
+    image: redis:6
+    ports:
+      - "6379:6379"
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: adtech
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    image: redis:6
+    ports:
+      - "6379:6379"
